@@ -1,0 +1,55 @@
+<div class="notification-container">
+  <div class="header">
+    <h2>Notifications</h2>
+    <button mat-raised-button color="primary" (click)="loadNotifications()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+
+  <mat-card *ngIf="loading" class="loading-card">
+    <mat-card-content>
+      <div class="loading-spinner">
+        <mat-spinner diameter="30"></mat-spinner>
+        <span>Loading notifications...</span>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="!loading && notifications.length === 0" class="empty-state">
+    <mat-icon class="empty-icon">notifications_off</mat-icon>
+    <h3>No notifications yet</h3>
+    <p>When you receive notifications, they'll appear here.</p>
+  </div>
+
+  <div class="notification-list">
+    <mat-card 
+      *ngFor="let notification of notifications" 
+      [class.unread]="!notification.read"
+      (click)="markAsRead(notification)"
+      class="notification-card"
+    >
+      <mat-card-header>
+        <mat-icon mat-card-avatar [ngClass]="notification.type">
+          {{ getNotificationIcon(notification.type) }}
+        </mat-icon>
+        <mat-card-title>{{ notification.title }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ notification.createdAt | date:'medium' }}
+          <span class="unread-badge" *ngIf="!notification.read">New</span>
+        </mat-card-subtitle>
+        <button 
+          mat-icon-button 
+          class="delete-button" 
+          (click)="$event.stopPropagation(); deleteNotification(notification, $event)"
+          matTooltip="Delete notification"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ notification.message }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
