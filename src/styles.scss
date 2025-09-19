@@ -1,30 +1,62 @@
 /* You can add global styles to this file, and also import other style files */
 @use '@angular/material' as mat;
+
+/* For legacy applications that use @import for theming, include the following:
+ * @import '~@angular/material/theming';
+ */
+
+/* Include the common styles for Angular Material */
 @include mat.core();
 
-// Define a light theme
+/* Define the palettes for your theme */
 $primary: mat.define-palette(mat.$indigo-palette);
 $accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
 $warn: mat.define-palette(mat.$red-palette);
+
+/* Create the theme object */
 $theme: mat.define-light-theme((
   color: (
     primary: $primary,
     accent: $accent,
     warn: $warn,
   ),
-  typography: mat.define-typography-config(),
-  density: 0,
+  typography: mat.define-typography-config(
+    $font-family: 'Roboto, "Helvetica Neue", sans-serif',
+    $headline-1: mat.define-typography-level(32px, 48px, 700),
+    $headline-2: mat.define-typography-level(24px, 36px, 600),
+    $headline-3: mat.define-typography-level(20px, 32px, 500),
+    $headline-4: mat.define-typography-level(18px, 28px, 500),
+    $headline-5: mat.define-typography-level(16px, 24px, 500),
+    $headline-6: mat.define-typography-level(14px, 20px, 500),
+    $body-1: mat.define-typography-level(16px, 24px, 400),
+    $body-2: mat.define-typography-level(14px, 20px, 500),
+    $subtitle-1: mat.define-typography-level(16px, 24px, 500),
+    $subtitle-2: mat.define-typography-level(14px, 20px, 500),
+    $button: mat.define-typography-level(14px, 20px, 500)
+  ),
+  density: 0
 ));
 
-// Apply the theme
+/* Include theme styles for core and each component used in your app */
 @include mat.all-component-themes($theme);
 
-// Global styles
+// Custom styles
 html, body {
   height: 100%;
   margin: 0;
+  padding: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
   background-color: #f5f5f5;
+}
+
+// Material overrides
+.mat-mdc-card {
+  margin: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+  }
 }
 
 // Utility classes
@@ -36,28 +68,7 @@ html, body {
   text-align: center;
 }
 
-// Snackbar styles
-.mat-mdc-snack-bar-container {
-  &.success-snackbar {
-    --mdc-snackbar-container-color: #4caf50;
-    --mat-mdc-snack-bar-button-color: #fff;
-    --mdc-snackbar-supporting-text-color: #fff;
-  }
-
-  &.error-snackbar {
-    --mdc-snackbar-container-color: #f44336;
-    --mat-mdc-snack-bar-button-color: #fff;
-    --mdc-snackbar-supporting-text-color: #fff;
-  }
-
-  &.info-snackbar {
-    --mdc-snackbar-container-color: #2196f3;
-    --mat-mdc-snack-bar-button-color: #fff;
-    --mdc-snackbar-supporting-text-color: #fff;
-  }
-}
-
-// Custom scrollbar
+// Scrollbar styling
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -65,31 +76,28 @@ html, body {
 
 ::-webkit-scrollbar-track {
   background: #f1f1f1;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #888;
-  border-radius: 10px;
+  border-radius: 4px;
   
   &:hover {
     background: #555;
   }
 }
 
-// Animations
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.fade-in {
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-// Print styles
-@media print {
-  .no-print {
-    display: none !important;
+// Responsive design
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+  
+  .mat-mdc-card {
+    margin: 4px;
   }
 }
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }

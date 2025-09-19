@@ -1,17 +1,53 @@
+/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
 :host {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  display: block;
+  height: 100%;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
 }
 
 .spacer {
   flex: 1 1 auto;
 }
 
-.container {
+main {
   padding: 20px;
   max-width: 1200px;
   margin: 0 auto;
-  width: 100%;
-  flex: 1;
+}
+
+/* Notification styles */
+.notification {
+  &-success {
+    background-color: #4caf50;
+    color: white;
+  }
+  
+  &-error {
+    background-color: #f44336;
+    color: white;
+  }
+  
+  &-warning {
+    background-color: #ff9800;
+    color: white;
+  }
+  
+  &-info {
+    background-color: #2196f3;
+    color: white;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  main {
+    padding: 10px;
+  }
 }

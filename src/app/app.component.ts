@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Notification } from './models/notification.model';
 import { NotificationService } from './services/notification.service';
 
 @Component({
@@ -7,7 +8,7 @@ import { NotificationService } from './services/notification.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   title = 'Notification Service';
 
   constructor(
@@ -15,16 +16,26 @@ export class AppComponent implements OnInit {
     private snackBar: MatSnackBar
   ) {}
 
-  ngOnInit() {
-    // Subscribe to real-time notifications
-    this.notificationService.connect();
-    
-    this.notificationService.notificationReceived$.subscribe(notification => {
-      this.snackBar.open(`New notification: ${notification.title}`, 'Dismiss', {
+  ngOnInit(): void {
+    this.notificationService.notification$.subscribe(notification => {
+      this.showNotification(notification);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.notificationService.disconnect();
+  }
+
+  private showNotification(notification: Notification): void {
+    this.snackBar.open(
+      notification.message,
+      'Dismiss',
+      {
         duration: 5000,
         horizontalPosition: 'right',
-        verticalPosition: 'top'
-      });
-    });
+        verticalPosition: 'top',
+        panelClass: ['notification', `notification-${notification.type.toLowerCase()}`]
+      }
+    );
   }
 }

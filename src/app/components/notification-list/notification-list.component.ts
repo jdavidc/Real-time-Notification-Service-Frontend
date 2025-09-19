@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Notification, NotificationService } from '../../services/notification.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Subscription } from 'rxjs';
+import { Notification, NotificationStatus } from '../../models/notification.model';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-notification-list',
@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
 export class NotificationListComponent implements OnInit, OnDestroy {
   notifications: Notification[] = [];
   loading = true;
-  private notificationSubscription: Subscription | null = null;
+  error: string | null = null;
 
   constructor(
     private notificationService: NotificationService,
@@ -20,83 +20,82 @@ export class NotificationListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadNotifications();
-    
-    // Subscribe to real-time notifications
-    this.notificationSubscription = this.notificationService.notificationReceived$
-      .subscribe(notification => {
-        this.notifications = [notification, ...this.notifications];
-      });
+
+    // Subscribe to new notifications
+    this.notificationService.notification$.subscribe(notification => {
+      this.notifications = [notification, ...this.notifications];
+    });
   }
 
   ngOnDestroy(): void {
-    if (this.notificationSubscription) {
-      this.notificationSubscription.unsubscribe();
-    }
+    // Clean up subscriptions if needed
   }
 
   loadNotifications(): void {
     this.loading = true;
-    this.notificationService.getNotifications().subscribe({
+    this.error = null;
+
+    this.notificationService.getAllNotifications('test-user').subscribe({
       next: (notifications) => {
         this.notifications = notifications;
         this.loading = false;
       },
-      error: (error) => {
-        console.error('Error loading notifications:', error);
-        this.snackBar.open('Failed to load notifications', 'Dismiss', {
-          duration: 5000
-        });
+      error: (err) => {
+        console.error('Error loading notifications:', err);
+        this.error = 'Failed to load notifications. Please try again later.';
         this.loading = false;
+        this.snackBar.open(this.error, 'Dismiss', { duration: 5000 });
       }
     });
   }
 
   markAsRead(notification: Notification): void {
-    if (notification.read) return;
-    
-    this.notificationService.markAsRead(notification.id).subscribe({
-      next: () => {
-        notification.read = true;
-      },
-      error: (error) => {
-        console.error('Error marking notification as read:', error);
-        this.snackBar.open('Failed to mark notification as read', 'Dismiss', {
-          duration: 3000
-        });
-      }
-    });
+    if (notification.id && notification.status !== NotificationStatus.READ) {
+      this.notificationService.markAsRead(notification.id).subscribe({
+        next: (updatedNotification) => {
+          const index = this.notifications.findIndex(n => n.id === notification.id);
+          if (index !== -1) {
+            this.notifications[index] = updatedNotification;
+          }
+        },
+        error: (err) => {
+          console.error('Error marking notification as read:', err);
+          this.snackBar.open('Failed to mark notification as read', 'Dismiss', { duration: 3000 });
+        }
+      });
+    }
   }
 
-  deleteNotification(notification: Notification, event: Event): void {
+  deleteNotification(notificationId: string, event: Event): void {
     event.stopPropagation();
     
-    this.notificationService.deleteNotification(notification.id).subscribe({
+    this.notificationService.deleteNotification(notificationId).subscribe({
       next: () => {
-        this.notifications = this.notifications.filter(n => n.id !== notification.id);
-        this.snackBar.open('Notification deleted', 'Dismiss', {
-          duration: 3000
-        });
+        this.notifications = this.notifications.filter(n => n.id !== notificationId);
+        this.snackBar.open('Notification deleted', 'Dismiss', { duration: 3000 });
       },
-      error: (error) => {
-        console.error('Error deleting notification:', error);
-        this.snackBar.open('Failed to delete notification', 'Dismiss', {
-          duration: 3000
-        });
+      error: (err) => {
+        console.error('Error deleting notification:', err);
+        this.snackBar.open('Failed to delete notification', 'Dismiss', { duration: 3000 });
       }
     });
   }
 
   getNotificationIcon(type: string): string {
     switch (type) {
-      case 'error':
-        return 'error';
-      case 'warning':
-        return 'warning';
-      case 'success':
+      case 'SUCCESS':
         return 'check_circle';
-      case 'info':
+      case 'WARNING':
+        return 'warning';
+      case 'ERROR':
+        return 'error';
+      case 'INFO':
       default:
         return 'info';
     }
+  }
+
+  getNotificationClass(type: string): string {
+    return `notification-${type.toLowerCase()}`;
   }
 }
